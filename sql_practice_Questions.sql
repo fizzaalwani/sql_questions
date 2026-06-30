@@ -129,8 +129,87 @@ as first_payment from payments
 #Q32. Customer quartiles.
 
 #Q33. Revenue by country.
+select c.country,sum(p.amount) as revenue from payments p inner join customers c 
+on p.customerNumber=c.customerNumber group by c.country
 
+#Q34. Revenue by employee.
+select c.salesRepEmployeeNumber as employeeNumber,sum(p.amount) as revenue from payments p inner join customers c 
+on p.customerNumber=c.customerNumber group by c.salesRepEmployeeNumber
 
+#Q35. Best sales representative.
+select c.salesRepEmployeeNumber as employeeNumber,sum(p.amount) as revenue from payments p inner join customers c 
+on p.customerNumber=c.customerNumber group by c.salesRepEmployeeNumber order by revenue desc limit 1
+
+#Q36. Revenue by office.
+
+#Q37. Duplicate customer names.
+select customerName,count(*) as duplicates from customers group by customerName
+having count(*) >1
+
+#Q38. Count distinct orders.
+select count(distinct orderNumber) from orderdetails
+
+#Q39. Customers contributing >5% revenue.
+with revenue as (
+select sum(amount) as total_revenue from payments
+)
+select customerNumber,sum(amount) as revenue from payments group by customerNumber
+having sum(amount) > (select * from revenue) *0.05
+
+#Q40. Country contribution percentage.
+with revenue as (
+select sum(amount) as total_revenue from payments
+), revenue_per_country as (
+select c.country,sum(p.amount) as revenue from payments p inner join customers c 
+on p.customerNumber=c.customerNumber group by c.country
+)
+select *, round(revenue /(select * from revenue),2) as contribution_percentage
+ from revenue_per_country
+
+#Q41. Top 2 products in each productLine.
+with rnk as (
+select *,ROW_NUMBER() OVER(partition by productLine) as rnk from products
+) select * from rnk where rnk<=2
+
+#Q42. Stock above productLine average.
+with avg_stock as (
+select *,AVG(quantityInStock) OVER(PARTITION BY productLine ) as avg_stock from products
+)
+select * from avg_stock where quantityInStock > avg_stock
+
+#Q43. Payment difference from next payment.
+select *,LEAD(amount) over(order by paymentDate) as NEXT_payment, 
+( LEAD(amount) over(order by paymentDate) - amount)
+as payment_difference from payments
+
+#Q44. Find orphan customers without sales rep
+select * from customers where salesRepEmployeeNumber is null
+
+#Q45. Revenue leaderboard.
+
+#Q46. Monthly revenue.
+SELECT year(paymentDate) as year,month(paymentDate) as month,
+sum(amount) as revenue from payments
+group by month(paymentDate),year(paymentDate)
+order by year,month asc
+
+#Q47. Daily revenue.
+SELECT paymentDate,
+sum(amount) as revenue from payments
+group by paymentDate
+
+#Q48. Customer lifetime value.
+SELECT customerNumber,
+sum(amount) as revenue from payments
+group by customerNumber
+
+#Q49. Most valuable customer in each country.
+
+#Q50. Inventory value by product.
+
+#Q51. ProductLine inventory value.
+
+#Q52. Top inventory productLine
 /*
 Raw Table
     ↓
